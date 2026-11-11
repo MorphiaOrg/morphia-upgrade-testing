@@ -2,8 +2,8 @@
 
 set -e
 
-ROOT_DIR=$(pwd)
-cd /tmp/morphia_upgrade/morphia/
+ROOT_DIR=$(pwd)/projects/morphia
+cd build/morphia/ || ( pwd ; exit 1 )
 
 if [ -d core ]
 then

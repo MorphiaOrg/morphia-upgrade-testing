@@ -1,17 +1,9 @@
-MORPHIA_CURRENT=2.5.2
-MORPHIA_M2=$(HOME)/.m2/repository/dev/morphia/morphia
-MORPHIA_HOME?=$(if $(wildcard $(HOME)/dev/morphia.dev/morphia),$(HOME)/dev/morphia.dev/morphia,git@github.com:MorphiaOrg/morphia.git)
-MORPHIA_JAR=$(MORPHIA_M2)/morphia-core/3.0.0-SNAPSHOT/morphia-core-3.0.0-SNAPSHOT.jar
-REWRITE_JAR=$(MORPHIA_M2)/morphia-rewrite/3.0.0-SNAPSHOT/morphia-rewrite-3.0.0-SNAPSHOT.jar
-
 PROJECT_ROOT=projects/$(PROJECT)
-MORPHIA_UPGRADE_REPO=/tmp/morphia_upgrades/$(PROJECT)/
+MORPHIA_UPGRADE_REPO=build/$(PROJECT)/
 
 $(info HOME=$(HOME))
-$(info MORPHIA_HOME=$(MORPHIA_HOME))
 
 all: morphia javabot
-
 
 morphia:
 	@PROJECT=$@ $(MAKE) upgrade
@@ -22,11 +14,11 @@ javabot:
 log:
 	@echo "upgrading $(PROJECT)"
 
-upgrade: log checkout jars rewrite build
+upgrade: log checkout rewrite build
 
 rewrite:
 	@echo "*** Rewriting $(PROJECT)"
-	@cd $(PROJECT_ROOT) ; [ -f prep.sh ] && sh prep.sh || true
+	[ -f $(PROJECT_ROOT)/prep.sh ] && sh $(PROJECT_ROOT)/prep.sh || true
 
 	@cd $(MORPHIA_UPGRADE_REPO) ; mvn -e \
 		org.openrewrite.maven:rewrite-maven-plugin:run \
@@ -46,15 +38,7 @@ checkout: $(MORPHIA_UPGRADE_REPO)
 	@[ -d $(MORPHIA_UPGRADE_REPO) ] && cd $(MORPHIA_UPGRADE_REPO) && git reset --hard || true
 
 $(MORPHIA_UPGRADE_REPO):
-	@git clone $(shell cat ${PROJECT_ROOT}/git) $@
-
-jars: $(REWRITE_JAR) $(MORPHIA_JAR)
-
-$(MORPHIA_JAR): $(shell find $(MORPHIA_HOME)/core -name *.java 2>/dev/null)
-	[ -d $(MORPHIA_HOME) ] && (cd $(MORPHIA_HOME) ; mvn -q install -DskipTests)
-
-$(REWRITE_JAR): $(shell find $(MORPHIA_HOME)/rewrite/src/main 2>/dev/null)
-	[ -d $(MORPHIA_HOME) ] && (cd $(MORPHIA_HOME) ; mvn install -DskipTests)
+	@git clone --depth 1 $(shell cat ${PROJECT_ROOT}/git) $@
 
 reset:
 	@PROJECT=morphia $(MAKE) -s checkout
