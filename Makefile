@@ -40,7 +40,9 @@ build:
 	@echo "*** Building $(PROJECT)"
 	@cd $(MORPHIA_UPGRADE_REPO) ; mvn -e clean test-compile
 
+# without a project the path is build/, inside this repository, and the reset below would wipe it
 checkout: $(MORPHIA_UPGRADE_REPO)
+	$(if $(PROJECT),,$(error checkout needs a project: make morphia, make javabot, or PROJECT=<name> make checkout))
 	@echo "*** Preparing repository for $(PROJECT)"
 	@cd $(MORPHIA_UPGRADE_REPO) && git reset -q --hard && git clean -fdq
 
