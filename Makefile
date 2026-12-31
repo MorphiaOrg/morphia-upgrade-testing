@@ -4,15 +4,14 @@ MORPHIA_VERSION?=3.0.0-SNAPSHOT
 
 $(info HOME=$(HOME))
 
-ifneq ($(filter morphia,$(MAKECMDGOALS)),)
+# a bare `make` runs the default goal, morphia
+ifneq ($(filter morphia,$(or $(MAKECMDGOALS),morphia)),)
 	export PROJECT := morphia
 endif
 
 ifneq ($(filter javabot,$(MAKECMDGOALS)),)
 	export PROJECT := javabot
 endif
-
-all: morphia javabot
 
 morphia: upgrade
 javabot: upgrade
@@ -48,7 +47,9 @@ build:
 	@echo "*** Building $(PROJECT)"
 	@cd $(UPGRADE_REPO) ; mvn -e clean test-compile
 
+# without a project the path is build/, inside this repository, and the reset below would wipe it
 checkout: $(UPGRADE_REPO)
+	$(if $(PROJECT),,$(error checkout needs a project: make morphia or make javabot))
 	@echo "*** Preparing repository for $(PROJECT)"
 	@cd $(UPGRADE_REPO) && git reset -q --hard && git clean -fdq
 
