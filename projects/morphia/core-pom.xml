@@ -10,12 +10,16 @@
     </parent>
 
     <artifactId>morphia-upgrading</artifactId>
-    <version>0.0.0</version>
+    <!-- matches the parent so its dependencyManagement (morphia-core at ${project.version}) is what the recipe upgrades to -->
+    <version>3.0.0-SNAPSHOT</version>
 
     <repositories>
         <repository>
-            <id>sonatype-snapshots</id>
-            <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+            <id>central-portal-snapshots</id>
+            <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+            <releases>
+                <enabled>false</enabled>
+            </releases>
             <snapshots>
                 <enabled>true</enabled>
             </snapshots>
@@ -36,6 +40,9 @@
                 <configuration>
                     <compilerArgs>
                         <arg>-parameters</arg>
+                        <!-- javac stops at 100 errors by default, which hides how much is left to migrate -->
+                        <arg>-Xmaxerrs</arg>
+                        <arg>10000</arg>
                     </compilerArgs>
                 </configuration>
             </plugin>

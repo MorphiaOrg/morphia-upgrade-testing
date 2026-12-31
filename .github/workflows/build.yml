@@ -29,16 +29,22 @@ jobs:
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
-          java-version: 17
+          java-version: 21
           distribution: 'zulu'
           server-id: central
           cache: maven
+
+      - name: Use Google's Maven Central mirror
+        uses: evanchooly/workflows/.github/actions/maven-mirror@master
 
       - name: Set up sdkman
         uses: sdkman/sdkman-action@main
         with:
           candidate: maven
           version: 4.0.0-rc-7
+
+      - name: Build Morphia
+        run: mvn -B -f ${{ github.workspace }}/morphia-3.x install -DskipTests -pl core,rewrite -am
 
       - name: Run Migration
         continue-on-error: ${{ matrix.project != 'morphia' }}
