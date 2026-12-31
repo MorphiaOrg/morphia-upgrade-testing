@@ -50,3 +50,13 @@ jobs:
         continue-on-error: ${{ matrix.project != 'morphia' }}
         run: |
           make ${{ matrix.project }}
+        env:
+          MORPHIA_HOME: ${{ github.workspace }}/morphia-3.x
+
+      - name: Upload datatables
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: datatables-${{ matrix.project }}
+          path: build/datatables/${{ matrix.project }}
+          if-no-files-found: warn
