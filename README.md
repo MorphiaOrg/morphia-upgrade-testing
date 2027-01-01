@@ -11,8 +11,16 @@ Each project needs a folder in ./projects.  The bare minimum require is a file c
 for your project.  The git url should include the hash of the branch/version you want to test against.  When you have that in place, 
 you'll need to update the [build workflow](.github/workflows/build.yml) to include your named project in the matrix definition.
 
-Typically, the [build.sh](build.sh) script include should be sufficient to test against your project.  If your project 
-needs a little tweaking, like morphia's does, you can copy build.sh in to your project's folder and customize however you need.
+`make <project>` clones the project, builds it, runs `dev.morphia.UpgradeToMorphia30`, and builds it again. A project folder can
+adjust the run with these optional files, as morphia's and javabot's do:
+
+- `prep.sh` runs before the first build, to set the project up for the upgrade, such as a step the migration guide asks users to take
+  first.
+- `rewrite.yml` defines a recipe named `dev.morphia.upgrade.Harness`, which `prep.sh` copies to the project's root. It runs after the
+  upgrade, to remove code no user migration has, such as tests of Morphia's internals.
+- `post.sh` runs after the upgrade, to make a change by hand that the recipe marks for a person to finish.
+
+What still fails to compile after that is a gap in the recipes.
 
 > [!NOTE]
 > This build assumes a maven based build because that's what I use.  If you use gradle, or heaven forfend, something else, you'll need 

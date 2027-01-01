@@ -1,0 +1,117 @@
+# Loaded by rewrite-maven-plugin from the project root, where prep.sh copies it. Activated after UpgradeToMorphia30, so
+# it sees, and removes, sources that recipe has already rewritten.
+type: specs.openrewrite.org/v1beta/recipe
+name: dev.morphia.upgrade.Harness
+displayName: Elide the parts of Morphia's own test suite that no user migration has
+description: >-
+  Morphia's tests reach into internals and test removed features on purpose, which a user's code wouldn't. This removes
+  them, so that what fails to compile after UpgradeToMorphia30 is a gap in the recipes.
+recipeList:
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/TestLegacyUpdate.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/query/legacy/TestLegacyQuery.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/BuildConfigTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/models/Keys.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/MorphiaVersionTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/mapping/experimental/MorphiaReferenceTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/callbacks/TestInterceptors.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/codecs/stages/CodecStructureTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/ExpressionsTestBase.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/AccumulatorExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/ArrayExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/BooleanExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/ComparisonExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/ConditionalExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/DataSizeExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/ExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/LiteralExpressionExpressionTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/MathExpressionTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/SetExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/StringExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/TestDateExpression.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/TrigonometryExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/TypeExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/expressions/VariableExpressionsTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/aggregation/TestDateExpression.java
+  # internals: Query.toDocument() and a custom Filter, the internal codec provider and property model builder, and
+  # EntityModel's fields
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/mapping/codec/TestDocumentWriter.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/mapping/codec/MorphiaCodecProviderTest.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/mapping/codec/pojo/TestMorphiaPropertySerialization.java
+  - org.openrewrite.DeleteSourceFiles:
+      filePattern: src/test/java/dev/morphia/test/mapping/TestMapper.java
+  - dev.morphia.rewrite.recipes.internal.RemoveMethodDeclaration:
+      methodPatterns:
+        # judgment calls the recipe marks: global listeners move to configuration, startSession() to withSession() or
+        # withTransaction(), and isResolved() goes with MorphiaReference
+        - dev.morphia.test.lifecycle.TestLifecycles testGlobalInterceptorRunsAfterEntityCallback()
+        - dev.morphia.test.mapping.codec.DocumentReaderTest testNestedByteArrayWithInterceptor()
+        - dev.morphia.test.mapping.TestReferences testAggregationLookups()
+        - dev.morphia.test.mapping.TestReferences testClassFieldInSession()
+        - dev.morphia.test.mapping.TestReferences testLazyReferenceInSession()
+        - dev.morphia.test.mapping.TestReferences testLazyWithParent()
+        - dev.morphia.test.mapping.TestReferences testMethodMapping()
+        - dev.morphia.test.TestTransactions manual()
+        # internal: Query.toDocument()
+        - dev.morphia.test.query.FiltersTest testEqDocument()
+        - dev.morphia.test.aggregation.TestAggregation testDateToString()
+        - dev.morphia.test.aggregation.TestAggregation testNullGroupId()
+        - dev.morphia.test.mapping.codec.pojo.EntityModelTest testFindParameterization()
+        - dev.morphia.test.mapping.codec.TestDocumentWriter testAnd()
+        - dev.morphia.test.mapping.codec.TestDocumentWriter testOr()
+        - dev.morphia.test.mapping.TestPropertyModel arrayFieldMapping()
+        - dev.morphia.test.mapping.TestPropertyModel collectionFieldMapping()
+        - dev.morphia.test.mapping.TestPropertyModel nestedCollectionsMapping()
+        - dev.morphia.test.mapping.TestPropertyModel nestedGenerics()
+        - dev.morphia.test.mapping.TestReferences testFetchKeys()
+        - dev.morphia.test.query.TestQueriesOnReferences testWithKeyQuery()
+        - dev.morphia.test.query.TestQuery check()
+        - dev.morphia.test.query.TestQuery check(dev.morphia.query.Query)
+        - dev.morphia.test.query.TestQuery testCriteriaContainers()
+        - dev.morphia.test.query.TestQuery testFetchKeys()
+        - dev.morphia.test.query.TestQuery testKeyList()
+        - dev.morphia.test.query.TestQuery testKeys()
+        - dev.morphia.test.query.TestQuery testQueryDoesNotContainDiscriminator()
+        - dev.morphia.test.TestBase mapperOptions()
+        - dev.morphia.test.TestBase queryFactories()
+        - dev.morphia.test.TestDatastore testAlternateCollectionsWithLegacyQuery()
+        - dev.morphia.test.TestMapping testExternalClass()
+        - dev.morphia.test.TestUpdateOperations doUpdates(..)
+        - dev.morphia.test.TestUpdateOperations testPathTranslations(dev.morphia.test.TestUpdateOperations.TranslationParams)
+        - dev.morphia.test.TestUpdateOperations testUpsert()
+        - dev.morphia.test.TestUpdateOperations toDocument(java.lang.Class,dev.morphia.query.updates.UpdateOperator)
+  - dev.morphia.rewrite.recipes.RenameMethod:
+      methodPatterns:
+        - dev.morphia.mapping.codec.pojo.EntityModel getCollectionName() collectionName
+        - dev.morphia.mapping.codec.pojo.EntityModel getDiscriminator() discriminator
+        - dev.morphia.mapping.codec.pojo.EntityModel getDiscriminatorKey() discriminatorKey
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: dev.morphia.aggregation.codecs.ExpressionHelper
+      newFullyQualifiedTypeName: dev.morphia.mapping.codec.CodecHelper

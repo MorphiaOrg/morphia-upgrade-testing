@@ -47,9 +47,7 @@ jobs:
         run: mvn -B -f ${{ github.workspace }}/morphia-3.x install -DskipTests -pl core,rewrite -am
 
       - name: Run Migration
-        continue-on-error: ${{ matrix.project != 'morphia' }}
-        run: |
-          make ${{ matrix.project }}
+        run: make ${{ matrix.project }}
 
       - name: Upload datatables
         if: always()

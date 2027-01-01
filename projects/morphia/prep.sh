@@ -22,6 +22,7 @@ then
     -e 's/^import dev.morphia.DatastoreImpl;/&\nimport dev.morphia.Morphia;/' \
     src/test/java/dev/morphia/test/MorphiaContainer.java
   cp ${ROOT_DIR}/core-pom.xml pom.xml
+  cp ${ROOT_DIR}/rewrite.yml rewrite.yml
   # stage the pruned tree so a plain `git diff` after the rewrite shows only what the recipes changed
   git add -A
 fi
